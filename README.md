@@ -195,6 +195,7 @@ The icons can be redrawn the same way with `python tools/make-icons.py` (colors 
 | "Find nearest relief area" goes straight to search | Location is blocked or the site isn't on https. Allow location for the site in the browser settings. iPhone: **Settings → Privacy & Security → Location Services → Safari Websites → While Using the App**. |
 | Opening `index.html` shows "Open the app through a web server" | Use the steps in *Run it on your computer*. |
 | The GitHub Pages address shows a "404" page | Wait a few more minutes. Then open the repository's **Actions** tab: "pages build and deployment" should have a green tick. Also check that `index.html` is listed directly on the repository's main page, not inside a folder. |
+| The published app shows a giant blue paw print, or stays on "Loading…" | The folders didn't upload. The repository's main page should list the `css`, `data`, `icons`, `js` and `tools` folders. If any are missing, click **Add file** → **Upload files**, drag the missing folders in from File Explorer, and click **Commit changes**. |
 | My data change isn't showing | Reload the app. If it still shows old information, reload once more (the app swaps in its offline copy on the next load). Then check check-data.html for typing mistakes. |
 | A relief area shows "Not confirmed" | That field is missing, `"unknown"` or misspelled. check-data.html explains which. |
 | `python` isn't recognized | Reinstall Python and tick "Add python.exe to PATH", or try `py -m http.server 8000`. |
