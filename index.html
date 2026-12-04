@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--
+  PET RELIEF FINDER - the page travelers open.
+  ----------------------------------------------------------------------
+  ★ To add or change relief areas, edit  data/relief-areas.json  ★
+    (then open check-data.html to check your changes).
+
+  You normally don't need to edit this file. The screens are built by
+  js/app.js and styled by css/styles.css.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pet Relief Finder</title>
+  <meta name="description" content="Find the nearest pet and service animal relief area at your airport, fast.">
+  <meta name="theme-color" content="#0A47A9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B2E6B" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- Lets phones install the app on the home screen. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pet Relief">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" id="back-button" class="back-button" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Back</span>
+      </button>
+      <a class="brand" href="#/" aria-label="Pet Relief Finder, home">
+        <svg class="icon icon-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><ellipse cx="12" cy="16.2" rx="5.2" ry="4.3"/><ellipse cx="5.6" cy="10.6" rx="1.9" ry="2.5" transform="rotate(-20 5.6 10.6)"/><ellipse cx="9.3" cy="6.6" rx="1.9" ry="2.6"/><ellipse cx="14.7" cy="6.6" rx="1.9" ry="2.6"/><ellipse cx="18.4" cy="10.6" rx="1.9" ry="2.5" transform="rotate(20 18.4 10.6)"/></svg>
+        <span>Pet Relief Finder</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Each screen is drawn inside <main> by js/app.js. -->
+  <main id="main" tabindex="-1">
+    <noscript>
+      <p class="notice notice-warn">Pet Relief Finder needs JavaScript turned on. Until then, ask any airport employee or an information desk for the nearest pet relief area.</p>
+    </noscript>
+    <p class="loading">Loading…</p>
+  </main>
+
+  <!-- Screen readers read out changes placed here (e.g. "List updated"). -->
+  <div id="announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script nomodule>
+    // Very old browsers can't run the app: say so instead of "Loading…" forever.
+    document.getElementById('main').innerHTML =
+      '<p class="notice notice-warn">This browser is too old to run Pet Relief Finder. Please update it, or ask any airport employee for the nearest pet relief area.</p>';
+  </script>
+  <script>
+    // Opened by double-clicking index.html? Browsers block the app's files that way.
+    if (location.protocol === 'file:') {
+      document.getElementById('main').innerHTML =
+        '<div class="screen"><h1>Open the app through a web server</h1>' +
+        '<p>Browsers won\'t run this app when index.html is opened by double-clicking it. ' +
+        'Follow "Run it on your computer" in README.md, then open <strong>http://localhost:8000</strong>.</p></div>';
+    }
+  </script>
+</body>
+</html>

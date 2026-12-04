@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<!--
+  CHECK-DATA.HTML - a helper page for whoever edits the relief-area data.
+  ----------------------------------------------------------------------
+  After every change to data/relief-areas.json, open this page in the
+  browser (for example http://localhost:8000/check-data.html, or
+  https://YOUR-SITE/check-data.html once published). It lists typing
+  mistakes and anything that looks wrong, in plain English.
+  Travelers never see this page, and you never need to edit it.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Check the data - Pet Relief Finder</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <svg class="icon icon-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><ellipse cx="12" cy="16.2" rx="5.2" ry="4.3"/><ellipse cx="5.6" cy="10.6" rx="1.9" ry="2.5" transform="rotate(-20 5.6 10.6)"/><ellipse cx="9.3" cy="6.6" rx="1.9" ry="2.6"/><ellipse cx="14.7" cy="6.6" rx="1.9" ry="2.6"/><ellipse cx="18.4" cy="10.6" rx="1.9" ry="2.5" transform="rotate(20 18.4 10.6)"/></svg>
+        <span>Pet Relief Finder</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" class="screen checker">
+    <h1>Check the relief area data</h1>
+    <p>This page reads <code>data/relief-areas.json</code> and points out anything that looks wrong. Travelers never see it.</p>
+    <p>After you save a change to that file, come back here and press <strong>Check again</strong>.</p>
+    <button type="button" class="btn btn-secondary" id="check-again">Check again</button>
+    <div id="report" class="report" aria-live="polite">
+      <p class="loading">Checking…</p>
+    </div>
+  </main>
+
+  <script>
+    // Opened by double-clicking the file? Browsers block that, so explain what to do.
+    if (location.protocol === 'file:') {
+      document.getElementById('report').innerHTML =
+        '<div class="check-box check-error"><h2>Open this page through a web server</h2>' +
+        '<p>Browsers won\'t let a page read data files when it is opened by double-clicking. ' +
+        'Follow "Run it on your computer" in README.md, then open ' +
+        '<strong>http://localhost:8000/check-data.html</strong>.</p></div>';
+    }
+  </script>
+
+  <script type="module">
+    import { RELIEF_DATA_URL, AIRPORTS_URL, fetchJson, parseJsonFriendly, prepareAirportList, prepareReliefData } from './js/data.js';
+
+    const reportBox = document.getElementById('report');
+    const button = document.getElementById('check-again');
+    button.addEventListener('click', runCheck);
+    runCheck();
+
+    async function runCheck() {
+      button.disabled = true;
+      reportBox.innerHTML = '<p class="loading">Checking…</p>';
+      try {
+        reportBox.innerHTML = await buildReport();
+      } catch (err) {
+        reportBox.innerHTML = box('error', 'Something went wrong while checking', `<p>${esc(err && err.message ? err.message : err)}</p>`);
+      }
+      button.disabled = false;
+    }
+
+    async function buildReport() {
+      const out = [];
+
+      // 1. The worldwide airport list (used to check codes and map pins).
+      const airportIndex = new Map();
+      try {
+        prepareAirportList(await fetchJson(AIRPORTS_URL)).forEach(a => airportIndex.set(a.code, a));
+      } catch (err) {
+        out.push(box('warning', 'The airport list (data/airports.json) didn\'t load',
+          `<p>${esc(err.message)}</p><p>Relief areas still show, but "Find nearest relief area" can't work out the airport from the phone's location.</p>`));
+      }
+
+      // 2. The relief-area file itself.
+      let text;
+      try {
+        const response = await fetch(RELIEF_DATA_URL, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`The server said ${response.status}. Is the file still called relief-areas.json, inside the data folder?`);
+        text = await response.text();
+      } catch (err) {
+        out.unshift(box('error', 'Couldn\'t open data/relief-areas.json', `<p>${esc(err.message)}</p>`));
+        return out.join('');
+      }
+
+      let raw;
+      try {
+        raw = parseJsonFriendly(text, RELIEF_DATA_URL);
+      } catch (err) {
+        out.unshift(box('error', 'Typing mistake: the app can\'t read the file',
+          `<p>${esc(err.message)}</p>${err.line ? excerpt(text, err.line, err.column) : ''}
+           <p>Fix it, save the file, then press <strong>Check again</strong>.</p>
+           <p>Until it's fixed, phones that have used the app before keep showing the last copy that worked. Phones opening it for the first time see a "didn't load, ask airport staff" message. The app never shows half-read data.</p>`));
+        return out.join('');
+      }
+
+      const result = prepareReliefData(raw, airportIndex);
+      const errors = result.problems.filter(p => p.level === 'error');
+      const warnings = result.problems.filter(p => p.level === 'warning');
+      const notes = result.problems.filter(p => p.level === 'note');
+      const airports = Array.from(result.airports.values());
+      const areas = airports.flatMap(a => a.reliefAreas);
+      const verified = areas.filter(a => a.status === 'verified').length;
+      const counts = `${airports.length} airport${airports.length === 1 ? '' : 's'}, ${areas.length} relief area${areas.length === 1 ? '' : 's'} (${verified} verified, ${areas.length - verified} unverified)`;
+
+      if (!errors.length && !warnings.length) {
+        out.unshift(box('ok', 'No problems found', `<p>The file reads correctly: ${esc(counts)}.</p>`));
+      } else if (!errors.length) {
+        out.unshift(box('ok', 'The file reads correctly', `<p>${esc(counts)}. Nothing must be fixed, but there ${warnings.length === 1 ? 'is 1 thing' : `are ${warnings.length} things`} worth a look below.</p>`));
+      } else {
+        out.unshift(box('error', `${errors.length} thing${errors.length === 1 ? '' : 's'} to fix`,
+          `<p>The app still works, but the entries below are shown as "not confirmed", or skipped, until they're fixed. Found: ${esc(counts)}.</p>`));
+      }
+      if (result.lastUpdated) out.push(`<p class="small">The file says it was last updated <strong>${esc(result.lastUpdated)}</strong>.</p>`);
+
+      if (errors.length) out.push(problemList('Must fix', errors));
+      if (warnings.length) out.push(problemList('Worth a look', warnings));
+      out.push(airportTable(airports));
+      if (notes.length) {
+        out.push(`<details class="check-section check-notes"><summary>Good to know (${notes.length}): nothing to fix</summary>
+          <ol class="problem-list">${notes.map(p => `<li><strong>${esc(p.where)}</strong><span>${esc(p.message)}</span></li>`).join('')}</ol></details>`);
+      }
+      out.push(`<p class="small">Changes not showing in the app? Reload the app page. If it still shows the old information, reload once more: the app keeps an offline copy and swaps in the new one on the next load.</p>`);
+      return out.join('');
+    }
+
+    function problemList(title, problems) {
+      return `<section class="check-section"><h2>${esc(title)} (${problems.length})</h2>
+        <ol class="problem-list">${problems.map(p => `<li><strong>${esc(p.where)}</strong><span>${esc(p.message)}</span></li>`).join('')}</ol></section>`;
+    }
+
+    function airportTable(airports) {
+      if (!airports.length) return '';
+      const rows = airports.map(a => {
+        const verified = a.reliefAreas.filter(r => r.status === 'verified').length;
+        const pretend = a.lat !== null && a.lng !== null
+          ? ` · <a href="index.html?at=${a.lat},${a.lng}">Pretend I'm here</a>` : '';
+        return `<tr>
+          <th scope="row">${esc(a.code)}</th>
+          <td>${esc(a.name)}</td>
+          <td>${a.reliefAreas.length || 'None yet (the app says so)'}</td>
+          <td>${verified}</td>
+          <td>${a.reliefAreas.length - verified}</td>
+          <td><a href="index.html#/airport/${encodeURIComponent(a.code)}/all">See in app</a>${pretend}</td>
+        </tr>`;
+      }).join('');
+      return `<section class="check-section"><h2>Airports in the file</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Airports in the file">
+          <table class="data-table">
+            <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Relief areas</th><th scope="col">Verified</th><th scope="col">Unverified</th><th scope="col">Try it</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <p class="small">"Pretend I'm here" opens the app as if your phone were at that airport. Tap <strong>Find nearest relief area</strong> to try it.</p>
+      </section>`;
+    }
+
+    // Shows the lines around a typing mistake, with a marker under the spot.
+    function excerpt(text, line, column) {
+      const lines = text.split('\n').map(l => l.replace(/\r$/, ''));
+      const from = Math.max(1, line - 3);
+      const to = Math.min(lines.length, line + 1);
+      // Drop the indentation the shown lines share, so they fit on a phone screen.
+      const shown = lines.slice(from - 1, to);
+      const indent = Math.min(...shown.filter(l => l.trim()).map(l => l.match(/^[ \t]*/)[0].length), 1000) || 0;
+      let html = '';
+      for (let n = from; n <= to; n++) {
+        const isErrorLine = n === line;
+        const content = (lines[n - 1] || '').slice(indent);
+        html += `<span class="excerpt-line${isErrorLine ? ' excerpt-error' : ''}"><span class="excerpt-num">${n}</span>${esc(content) || ' '}</span>`;
+        if (isErrorLine) {
+          const pad = content.slice(0, Math.max(0, column - 1 - indent)).replace(/[^\t]/g, ' ');
+          html += `<span class="excerpt-line excerpt-caret"><span class="excerpt-num"></span>${pad}^ around here</span>`;
+        }
+      }
+      return `<pre class="excerpt">${html}</pre>`;
+    }
+
+    function box(kind, title, bodyHtml) {
+      return `<div class="check-box check-${kind}"><h2>${esc(title)}</h2>${bodyHtml}</div>`;
+    }
+
+    function esc(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
