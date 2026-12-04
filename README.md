@@ -39,6 +39,7 @@ Browsers won't run the app when you double-click `index.html`, so you start a ti
    - Atlanta (ATL): [http://localhost:8000/?at=33.6407,-84.4277](http://localhost:8000/?at=33.6407,-84.4277)
    - Dallas Fort Worth (DFW): [http://localhost:8000/?at=32.8998,-97.0403](http://localhost:8000/?at=32.8998,-97.0403)
    - Far from any airport: [http://localhost:8000/?at=39.5,-100.5](http://localhost:8000/?at=39.5,-100.5)
+   - Any other airport in the data file: check-data.html has a **Pretend I'm here** link for each one.
 6. **Check your data** any time at [http://localhost:8000/check-data.html](http://localhost:8000/check-data.html).
 7. **Stop the server** by clicking in the terminal and pressing `Ctrl` + `C`.
 
@@ -160,11 +161,42 @@ Only add one if you know the exact spot. In Google Maps on a computer, right-cli
 
 ## Where the starting data came from
 
-All 29 starting entries were checked on **2026-12-03** against each airport's own website and official maps, so they are marked `"verified"`. Relief areas do move, so re-check about once a year. check-data.html flags entries last checked more than a year ago.
+All 206 entries, for 23 airports, were checked on **2026-12-03** against each airport's own website or official interactive map, so they are marked `"verified"`. Relief areas do move, so re-check about once a year. check-data.html flags entries last checked more than a year ago.
+
+How the entries were made:
+
+- **Official sources only.** Each entry's `source` links the airport page or official map it came from. News stories, forums and airline pages weren't used.
+- **"Not confirmed" means the airport doesn't say.** Most airports don't say whether their after-security areas are indoors or outdoors. Five entries show before/after security as "not confirmed": three in Las Vegas, where the official map doesn't make it clear, and one each in Philadelphia and LaGuardia, where the official map marks an area as before security even though it sits among the gates.
+- **Conflicts are quoted, not settled.** Where an airport's website and map disagree (for example Gate F5 or F6 at MSP), the directions mention both.
+- **Map pins (32)** come only from official interactive maps, and only for outdoor or curbside areas.
+- **Areas only for arriving international passengers** (inside customs) are mentioned in the airport's note instead of being listed. Closed areas are left out.
+- **Connected terminals** (`secureAreaGroup`) were set only where the airport says you can move between them without being screened again.
 
 - **Tampa (TPA), 10 areas:** a covered relief area after security in each of Airsides A, C, E and F, and six outdoor areas before security outside the Main Terminal (Red and Blue sides, Baggage Claim level). Sources: TPA's *Animals in the Airport* page and its official airside and Baggage Claim maps. No map pins: the exact outdoor spots couldn't be pinned with confidence.
 - **Atlanta (ATL), 9 areas:** one indoor area after security in each of Concourses T, A, B, C, D, E and F (all connected by the Plane Train), the outdoor Poochie Park at the Domestic Terminal, and an outdoor area outside door A1 at the International Terminal. Sources: ATL's amenities page, maps and relief-area article. The one map pin (door A1) was worked out from ATL's official interactive map data and may be off by a few meters. The app says so.
 - **Dallas Fort Worth (DFW), 10 areas:** after-security areas near gates A29, B28, D18 and E31 (all terminals connected by Skylink; DFW lists none after security in Terminal C), outdoor areas outside lower-level doors A8, D15, D29, E2 and E38, and a temporary area in the Terminal C parking garage. Source: DFW's *Pet Travel* page. DFW doesn't say whether the after-security areas are indoors or outdoors, so the app shows "Not confirmed".
+- **Denver (DEN), 15 areas:** 13 after security across Concourses A, B and C (connected by the train) and 2 before security. Source: DEN's *Traveling with Pets* page.
+- **Los Angeles (LAX), 14 areas:** 10 after security (the terminals are connected after security) and 4 before. Sources: LAX's animal relief station pages and its inter-terminal connections page.
+- **Chicago O'Hare (ORD), 9 areas:** 5 after security (Terminals 1 to 3 are connected; Terminal 5 is separate) and 4 before. Sources: O'Hare's terminal accessibility and airport transit pages.
+- **New York JFK (JFK), 10 areas:** 6 after security and 4 at the curb, with map pins. The terminals aren't connected after security. Source: JFK's official map.
+- **Orlando (MCO), 10 areas:** 7 after security and 3 before. Sources: MCO's pets and getting-around FAQs.
+- **Las Vegas (LAS), 5 areas:** from the official map, including one outdoors by Terminal 3's courtesy vehicle stop. Sources: LAS's map and security page.
+- **Charlotte (CLT), 7 areas:** 4 after security (all concourses are connected) and 3 before. Sources: CLT's relief area page, security page and official map.
+- **Miami (MIA), 6 areas:** 4 after security and 2 outdoors before security. Source: MIA's animal relief areas page.
+- **Seattle (SEA), 8 areas:** 5 after security (every checkpoint reaches every gate) and 3 outdoors before security, with map pins. Sources: SEA's traveling-with-pets page, official map and security page.
+- **Newark (EWR), 7 areas:** 5 after security and 2 at the curb, with map pins. Each terminal, and each Terminal B gate area, has its own checkpoint. Source: EWR's official map.
+- **Phoenix (PHX), 9 areas:** 5 after security and 4 before, including the Paw Pad and the Boneyard. Terminals 3 and 4 aren't connected after security. Sources: PHX's relief areas page, official map and connections help page.
+- **Houston (IAH), 6 areas:** after security in each of Terminals A to E (connected by the Skyway) and one outdoors across from Terminal E. Sources: IAH's traveling-with-pets and connecting-passengers pages.
+- **Boston (BOS), 13 areas:** 8 after security and 5 at the Arrivals curbs, with map pins. Terminals B, C and E are connected after security; A isn't. Sources: Massport's passenger services and connecting flights pages, and its official map.
+- **Fort Lauderdale (FLL), 9 areas:** an indoor area in Concourses A, D, F and G and in the B/C Connector, and 4 outdoors outside the baggage claims. FLL doesn't say which concourses connect after security, so only B and C are treated as connected. Source: FLL's Assistance page.
+- **Minneapolis-Saint Paul (MSP), 8 areas:** 4 after security and 4 outdoors before security. Terminals 1 and 2 have separate checkpoints. Sources: MSP's pet services and terminal information pages, and its official map.
+- **New York LaGuardia (LGA), 11 areas:** 7 after security, 3 at the curb with map pins, and 1 not confirmed. Each terminal has its own checkpoint. Sources: LGA's accessibility page and official map.
+- **Detroit (DTW), 4 entries:** after security next to Gate A34 (McNamara) and across from Gate D16 (Evans), outside McNamara's International Arrivals area, and one entry for the two grassy areas at either end of Evans's Departures curb. The terminals aren't connected after security. Sources: DTW's traveling-with-pets page and FAQ.
+- **Philadelphia (PHL), 14 areas:** 6 after security, 7 outdoors before security with map pins, and 1 not confirmed. All terminals are connected after security. Sources: PHL's animal relief areas and checkpoint hours pages, and its official map.
+- **Salt Lake City (SLC), 4 areas:** after security near Gates A9, A34 and B20 (Concourses A and B are connected by tunnels) and one outdoors by the taxi stand. Sources: SLC's animal relief stations page, its blog and its official map.
+- **San Francisco (SFO), 8 areas:** 6 indoor areas after security, at the A, B, C, D, F and G gates (all terminals are linked after security), and 2 fenced outdoor areas before security at Courtyards 2 and 4 on the Arrivals level. SFO's website links the Terminal 3 spot for its D gates area, so that entry uses the Terminal 2 spot on the official map instead. No map pins: SFO's official map doesn't give coordinates. Sources: SFO's traveling-with-pets page, its official map and its June 2024 press release on Harvey Milk Terminal 1.
+
+Every other airport in `data/airports.json` still shows "No relief areas listed" with a button to search the web.
 
 ---
 
