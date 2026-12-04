@@ -1,0 +1,75 @@
+{
+  "_whatIsThis": [
+    "Blank blocks you can copy into data/relief-areas.json. The app never reads this file.",
+    "Copy the part between the { and its matching }, paste it into relief-areas.json, then replace every value.",
+    "Don't forget the comma between your new block and the one before it."
+  ],
+
+  "_reliefAreaFieldGuide": {
+    "name": "Short title people will see, e.g. \"Relief area near Gate C12\". Optional.",
+    "terminal": "REQUIRED. Must match the \"id\" of one of this airport's terminals, e.g. \"C\".",
+    "nearestGate": "Gate closest to the relief area, e.g. \"C12\". Use \"\" if it isn't near a gate (for example outside baggage claim).",
+    "beforeOrAfterSecurity": "REQUIRED. \"before\" (no security screening needed), \"after\" (past the checkpoint) or \"unknown\".",
+    "indoorOrOutdoor": "\"indoor\", \"outdoor\", \"covered\" (sheltered but open-air) or \"unknown\".",
+    "directions": "Short walking directions from somewhere easy to find, like a gate or a baggage carousel.",
+    "notes": "Anything else helpful: hours, what's inside, temporary closures. Use \"\" if nothing.",
+    "latitude": "Only for OUTDOOR areas whose exact spot you know, e.g. 27.97912. Otherwise null. Makes the 'Get walking directions' button appear.",
+    "longitude": "Goes with latitude, e.g. -82.53498. Otherwise null.",
+    "mapPinNote": "Optional. Say how sure you are about the map pin, e.g. \"Pin is approximate\".",
+    "status": "\"verified\" only if you confirmed it (airport website, airport map, or in person). Otherwise \"unverified\".",
+    "statusNote": "How you know, or why it's unverified, e.g. \"Seen in person on 2026-11-02\" or \"From a 2024 news story\".",
+    "source": "Web address where the information came from (or a list of them). Use \"\" if you saw it yourself.",
+    "lastChecked": "Date you last checked it, written YYYY-MM-DD, e.g. \"2026-12-03\"."
+  },
+
+  "reliefAreaTemplate": {
+    "name": "Relief area near Gate C12",
+    "terminal": "C",
+    "nearestGate": "C12",
+    "beforeOrAfterSecurity": "after",
+    "indoorOrOutdoor": "indoor",
+    "directions": "Facing Gate C12, turn left. The door is just past the restrooms.",
+    "notes": "",
+    "latitude": null,
+    "longitude": null,
+    "status": "unverified",
+    "statusNote": "Example only: replace with how you know this.",
+    "source": "",
+    "lastChecked": "2026-12-03"
+  },
+
+  "_terminalFieldGuide": {
+    "id": "REQUIRED. Short code that relief areas use in their \"terminal\" field, e.g. \"C\" or \"INTL\".",
+    "name": "REQUIRED. What people see, e.g. \"Concourse C\", \"Airside C\" or \"Terminal 4\".",
+    "gates": "Optional. Gates in this terminal, e.g. \"C1-C40\" or \"C1-C40, C42A\". When present, people can pick their gate from a list.",
+    "beforeSecurityOnly": "Optional. true for parts of the airport that are all before security, such as a check-in hall or baggage claim building.",
+    "secureAreaGroup": "Optional. Give terminals the SAME word if they are connected after security (you can walk or ride a train between them without going through security again). Leave it out if a terminal has its own separate security area."
+  },
+
+  "terminalTemplate": { "id": "C", "name": "Concourse C", "gates": "C1-C40", "secureAreaGroup": "main" },
+
+  "_airportFieldGuide": {
+    "code": "REQUIRED. The 3-letter airport code, e.g. \"TPA\".",
+    "name": "REQUIRED. Full airport name.",
+    "note": "Optional. One sentence shown at the top of the results, e.g. how terminals connect.",
+    "latitude": "Only needed if the airport is missing from data/airports.json. The airport's latitude, e.g. 27.9755.",
+    "longitude": "Only needed if the airport is missing from data/airports.json.",
+    "sources": "List of web addresses you used.",
+    "lastChecked": "Date you last checked this airport, YYYY-MM-DD.",
+    "terminals": "List of terminals / concourses / airsides. List them in the order you'd pass them on the airport train or walkway.",
+    "reliefAreas": "List of relief areas. Use [] if the airport has none listed yet; the app will say so clearly."
+  },
+
+  "airportTemplate": {
+    "code": "XXX",
+    "name": "Example International Airport",
+    "note": "",
+    "sources": [],
+    "lastChecked": "2026-12-03",
+    "terminals": [
+      { "id": "MAIN", "name": "Main Terminal (check-in and baggage claim)", "beforeSecurityOnly": true },
+      { "id": "A", "name": "Concourse A", "gates": "A1-A20", "secureAreaGroup": "main" }
+    ],
+    "reliefAreas": []
+  }
+}
